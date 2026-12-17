@@ -42,6 +42,19 @@ cargo_install() {
 	cargo install --locked "$crate"
 }
 
+build_bat_cache() {
+	if ! have bat; then
+		return
+	fi
+	local config_dir="${BAT_CONFIG_DIR:-$HOME/.config/bat}"
+	if [ ! -d "$config_dir/themes" ]; then
+		log "Skipping bat cache build (no $config_dir/themes yet; run after chezmoi apply)"
+		return
+	fi
+	log "Building bat theme cache (needed by bat and delta syntax highlighting)"
+	BAT_CONFIG_DIR="$config_dir" bat cache --build
+}
+
 # The Ubuntu bat package installs a `batcat` binary and often a `bat` symlink
 # in ~/.local/bin. Remove that shim so the non-apt Cargo build is used.
 remove_apt_bat_shim() {
@@ -143,6 +156,8 @@ main() {
 	install_atuin
 	install_lazygit
 	install_tmux
+
+	build_bat_cache
 
 	log "Done. Run: chezmoi apply"
 }
