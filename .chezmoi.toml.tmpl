@@ -1,0 +1,6 @@
+# chezmoi configuration template (used by `chezmoi init`).
+# Preserve conventional 0644/0755 target permissions instead of the shell's 0002 umask.
+umask = 0o22
+
+[add]
+    templateSymlinks = true

@@ -1,0 +1,6 @@
+# Login-shell environment variables belong here.
+#
+# Interactive bash configuration lives in ~/.bashrc, which is sourced from
+# ~/.bash_profile.  It is intentionally NOT sourced here as well, otherwise
+# ~/.bashrc runs twice for every login shell.
+. "$HOME/.cargo/env"

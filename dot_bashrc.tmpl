@@ -1,0 +1,256 @@
+# If not running interactively, don't do anything
+case $- in
+    *i*) ;;
+      *) return;;
+esac
+
+# Append bash history immediately. Atuin handles search; avoid history -c/-r
+# here because reloading inside PROMPT_COMMAND breaks preexec hooks and
+# duplicates history across nested shells.
+shopt -s histappend
+export -n PROMPT_COMMAND
+PROMPT_COMMAND="history -a${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+
+# Increase history size and make it more useful
+export HISTSIZE=50000
+export HISTFILESIZE=50000
+export HISTCONTROL=ignoreboth:erasedups
+export HISTTIMEFORMAT='%F %T '
+# Noise filtering lives in Atuin's history_filter (HISTIGNORE breaks
+# bash-preexec's command detection on ignored commands).
+
+# Better tab completion
+bind "set completion-ignore-case on"
+bind "set completion-map-case on"
+bind "set show-all-if-ambiguous on"
+bind "set mark-symlinked-directories on"
+
+# Enable useful bash options
+shopt -s autocd        # cd by typing directory name
+shopt -s cdspell       # correct minor spelling errors in cd
+shopt -s dirspell      # correct directory spelling errors
+shopt -s globstar      # enable ** recursive globbing
+shopt -s checkwinsize  # update LINES and COLUMNS after each command
+
+# set variable identifying the chroot you work in (used in the prompt below)
+if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
+    debian_chroot=$(cat /etc/debian_chroot)
+fi
+
+# set a fancy prompt (non-color, unless we know we "want" color)
+case "$TERM" in
+    xterm-color|*-256color) color_prompt=yes;;
+esac
+
+# uncomment for a colored prompt, if the terminal has the capability
+force_color_prompt=yes
+
+if [ -n "$force_color_prompt" ]; then
+    if [ -x /usr/bin/tput ] && tput setaf 1 >&/dev/null; then
+	color_prompt=yes
+    else
+	color_prompt=
+    fi
+fi
+
+if [ "$color_prompt" = yes ]; then
+    PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+else
+    PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
+fi
+unset color_prompt force_color_prompt
+
+# If this is an xterm set the title to user@host:dir
+case "$TERM" in
+xterm*|rxvt*)
+    PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
+    ;;
+*)
+    ;;
+esac
+
+# Colored GCC warnings and errors.
+export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
+
+# Enable programmable completion features.
+if ! shopt -oq posix; then
+  if [ -f /usr/share/bash-completion/bash_completion ]; then
+    . /usr/share/bash-completion/bash_completion
+  elif [ -f /etc/bash_completion ]; then
+    . /etc/bash_completion
+  fi
+fi
+
+# Extend PATH.
+if [ -d "$HOME/bin" ] ; then
+    PATH="$HOME/bin:$PATH"
+fi
+
+if [ -d "$HOME/go/bin" ] ; then
+    PATH="$HOME/go/bin:$PATH"
+fi
+
+if [ -d "$HOME/.local/bin" ] ; then
+    PATH="$HOME/.local/bin:$PATH"
+fi
+
+if [ -d "$HOME/.config/emacs/bin/" ] ; then
+    PATH="$HOME/.config/emacs/bin:$PATH"
+fi
+
+export PATH="$HOME/.opencode/bin:$PATH"
+export PATH="$HOME/.local/share/nvim/mason/bin:$PATH"
+
+# fzf
+if command -v fzf &> /dev/null; then
+    [ -f ~/.fzf.bash ] && source ~/.fzf.bash
+
+    export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+    export FZF_VIM_KEYS='--bind "alt-j:down,alt-k:up,alt-l:preview-down,alt-h:preview-up" '
+
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+    export FZF_CTRL_T_OPTS="--preview 'bat --style=numbers --color=always {} | head -500' $FZF_VIM_KEYS"
+
+    export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+    export FZF_ALT_C_OPTS="--preview 'eza -l --no-user --no-permissions --icons=always --color=always {}' $FZF_VIM_KEYS"
+
+    # Ctrl-R is bound to Atuin at the end of this file; fzf still handles
+    # Ctrl-T, Alt-C and the fuzzygrep helper.
+    export FZF_CTRL_R_OPTS="--sort --reverse $FZF_VIM_KEYS"
+    export FZF_DEFAULT_OPTS=$FZF_VIM_KEYS' --prompt="> " --marker=">" --pointer="◆"'
+fi
+
+# Enable starship.
+if command -v starship &> /dev/null; then
+    eval "$(starship init bash)"
+    eval "$(starship completions bash)"
+fi
+
+
+
+# Commands that should be applied only for interactive shells.
+[[ $- == *i* ]] || return
+
+HISTFILESIZE=100000
+HISTSIZE=10000
+
+shopt -s checkwinsize
+shopt -s extglob
+shopt -s globstar
+shopt -s checkjobs
+
+# Listing
+if command -v eza &> /dev/null; then
+    alias ll='eza -lag --icons=never --group-directories-first --time-style=long-iso'
+    alias lt='eza -a --tree --level=2'
+    alias l='ll'
+else
+    alias ll='ls -lah'
+fi
+
+# Bat
+if command -v bat &> /dev/null; then
+    alias ccat='cat'
+    alias cat='bat --paging=never --theme="Catppuccin Mocha"'
+    alias ccat='command cat'
+
+    export BAT_THEME="Catppuccin Mocha"
+    export BAT_STYLE="full"
+fi
+
+# Kitty
+if command -v kitty &> /dev/null; then
+    alias icat='kitten icat'
+fi
+
+# Grep
+if command -v rg &> /dev/null; then
+    fuzzygrep() {
+        local query="$1"
+        [[ -z "$query" ]] && read -rp "Query: " query
+
+        local result
+        result=$(rg --line-number --no-heading --color=always "$query" \
+            | fzf --ansi --delimiter : \
+                --preview 'bat_preview {1} {2}' \
+                --preview-window=right:70% \
+                --bind 'enter:accept')
+
+        if [[ -n "$result" ]]; then
+            local file
+            local line
+            file=$(echo "$result" | cut -d: -f1)
+            line=$(echo "$result" | cut -d: -f2)
+            nvim +"$line" "$file"
+        fi
+    }
+
+    alias ffg='fuzzygrep'
+fi
+
+# Tmux
+if command -v tmux &> /dev/null; then
+    alias tm='tmux'
+    alias tml='tmux ls'
+    alias tma='tmux attach -t'
+    alias tmn='tmux new -s'
+    alias tmh='tmux_helper'
+fi
+
+# Emacs
+alias emx="emacsclient -c > /dev/null 2>&1 & disown"
+alias emx-capture="emacsclient -ne '(tris-capture)' > /dev/null 2>&1 & disown"
+alias emx-status="systemctl status --user emacs"
+alias emx-start="systemctl start --user emacs"
+alias emx-restart="systemctl restart --user emacs"
+alias emx-stop="systemctl stop --user emacs"
+
+alias orgcal="{{ .chezmoi.homeDir }}/org/0\ Meta/03\ Sync/orgcal"
+
+# Enable completion for aliases
+complete -o default -o nospace -F _git g
+
+if command -v direnv &>/dev/null; then
+  eval "$(direnv hook bash)"
+fi
+
+# Make clipping work properly.
+alias xclip='xclip -selection c'
+
+if command -v tailscale >/dev/null 2>&1; then
+  source <(tailscale completion bash)
+fi
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+# kitty sets TERM=xterm-kitty, which most remote hosts lack; send a universal one over ssh
+ssh() {
+    if [ "$TERM" = "xterm-kitty" ]; then
+        TERM=xterm-256color command ssh "$@"
+    else
+        command ssh "$@"
+    fi
+}
+
+. "$HOME/.cargo/env"
+
+# tmux-restore: report the active Python venv so it can be restored in new panes.
+[ -r ~/.config/tmux/plugins/tmux-restore/scripts/shell-hook.sh ] && . ~/.config/tmux/plugins/tmux-restore/scripts/shell-hook.sh
+
+# Atuin — local shell history. Loaded last so it owns Ctrl-R; the Up arrow
+# keeps its normal bash history behaviour. Atuin's init also installs its
+# bundled bash-preexec hook.
+[ -f "$HOME/.atuin/bin/env" ] && . "$HOME/.atuin/bin/env"
+if command -v atuin >/dev/null 2>&1; then
+    eval "$(atuin init bash --disable-up-arrow)"
+fi
+
+# zoxide — smarter cd
+if command -v zoxide >/dev/null 2>&1; then
+    eval "$(zoxide init bash)"
+fi

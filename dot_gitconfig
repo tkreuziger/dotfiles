@@ -1,0 +1,33 @@
+[include]
+    path = ~/catppuccin.gitconfig
+
+[core]
+    pager = delta
+	editor = nvc
+
+[user]
+	name = Tristan Kreuziger
+	email = tristan.kreuziger@gmail.com
+
+[interactive]
+    diffFilter = delta --color-only
+
+[delta]
+    navigate = true
+    dark = true
+    line-numbers = true
+    features = catppuccin-mocha
+[commit]
+	gpgsign = true
+
+[init]
+	defaultBranch = main
+
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+
+[pull]
+	rebase = true
