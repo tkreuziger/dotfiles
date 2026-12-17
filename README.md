@@ -3,8 +3,9 @@
 Managed by [chezmoi](https://www.chezmoi.io/). Source directory:
 `~/.local/share/chezmoi` (this repo). Destination: `$HOME`.
 
-The existing `~/dotfiles` Neovim repository is **not** imported. The
-`~/.config/nvim*` entries here are portable symlinks into that repo.
+The Neovim profiles are imported as real managed files under `~/.config`.
+Only `~/.config/nvim` remains a symlink (to `nvim-ide`). The old `~/dotfiles`
+repository is no longer required at runtime.
 
 ## What is managed
 
@@ -14,7 +15,7 @@ The existing `~/dotfiles` Neovim repository is **not** imported. The
 - File listing/syntax: eza theme, bat config + Catppuccin Mocha theme
 - TUI: tmux (`tmux.conf`), lazygit, kitty (+ Catppuccin Mocha theme), yazi
 - Helpers in `~/.local/bin`: `bat_preview`, `tmux_helper`, `nvi`, `nvc`, `nvp`
-- Neovim symlinks: `nvim`, `nvim-ide`, `nvim-commit`, `nvim-prose`, `nvim-shared`
+- Neovim: full `nvim-ide`, `nvim-commit`, `nvim-prose`, `nvim-shared` configs under `~/.config`, plus `nvim` symlink to the IDE profile
 
 No SSH keys, shell histories, secrets, or generated caches are managed.
 
@@ -54,8 +55,11 @@ installed already (they need system libraries / desktop packages).
 
 - Catppuccin Mocha is the shared theme across bat, eza, git/delta, lazygit,
   kitty, and tmux.
-- The Neovim symlinks require `~/dotfiles` to exist. Clone
-  `git@github.com:tkreuziger/neovim-work-config.git` there first if missing.
+- Neovim itself is expected to be installed already (e.g. from
+  https://neovim.io/); the profiles here are configuration only. `nvi`, `nvc`
+  and `nvp` launch `nvim-ide`, `nvim-commit` and `nvim-prose` respectively.
+- `nvim-shared/lazy-lock.json` pins plugin versions; downloaded plugins live in
+  `~/.local/share/nvim/lazy` and are deliberately not managed.
 - `~/.bashrc` uses `{{ .chezmoi.homeDir }}` where an absolute home path was
   hardcoded, and guards the tailscale completion hook when tailscale is absent.
 - Target permissions are normalized to 0644/0755 via `umask = 0o22` in
