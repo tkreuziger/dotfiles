@@ -7,7 +7,6 @@
 
 [user]
 	name = Tristan Kreuziger
-	email = tristan.kreuziger@gmail.com
 
 [interactive]
     diffFilter = delta --color-only
@@ -17,6 +16,7 @@
     dark = true
     line-numbers = true
     features = catppuccin-mocha
+
 [commit]
 	gpgsign = true
 
