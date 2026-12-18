@@ -127,6 +127,15 @@ install_lazygit() {
 		tar -xz -C "$BIN_DIR" lazygit
 }
 
+install_bookokrat() {
+    if have bookokrat; then
+        log "Skipping bookokrat (already installed)"
+        return
+    fi
+
+    cargo install bookokrat
+}
+
 install_tmux() {
 	if have tmux; then
 		log "Skipping tmux (already installed)"
@@ -156,6 +165,7 @@ main() {
 	install_atuin
 	install_lazygit
 	install_tmux
+    install_bookokrat
 
 	build_bat_cache
 
