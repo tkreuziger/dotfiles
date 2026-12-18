@@ -6,6 +6,11 @@ case $- in
       *) return;;
 esac
 
+# ble.sh replaces bash's readline. Load it early (without attaching yet) so
+# fzf/Atuin setup below can detect it via BLE_VERSION and use their ble-aware
+# integrations; ~/.blerc is sourced as part of this.
+[ -r "$HOME/.local/share/blesh/ble.sh" ] && source -- "$HOME/.local/share/blesh/ble.sh" --attach=none
+
 # Append bash history immediately. Atuin handles search; avoid history -c/-r
 # here because reloading inside PROMPT_COMMAND breaks preexec hooks and
 # duplicates history across nested shells.
@@ -253,10 +258,20 @@ ssh() {
 # bundled bash-preexec hook.
 [ -f "$HOME/.atuin/bin/env" ] && . "$HOME/.atuin/bin/env"
 if command -v atuin >/dev/null 2>&1; then
-    eval "$(atuin init bash --disable-up-arrow)"
+    if [[ ${BLE_VERSION-} ]]; then
+        # Defer Atuin until the async fzf key-bindings module is loaded so
+        # Atuin's Ctrl-R binding wins (instead of fzf's Ctrl-R widget).
+        ble-import -C 'eval "$(atuin init bash --disable-up-arrow)"' integration/fzf-key-bindings
+    else
+        eval "$(atuin init bash --disable-up-arrow)"
+    fi
 fi
 
 # zoxide — smarter cd
 if command -v zoxide >/dev/null 2>&1; then
     eval "$(zoxide init bash)"
 fi
+
+# Attach ble.sh only after the rest of bashrc has run, so its widgets are
+# installed on top of the final readline bindings (Atuin's Ctrl-R, etc.).
+[[ ${BLE_VERSION-} ]] && ble-attach

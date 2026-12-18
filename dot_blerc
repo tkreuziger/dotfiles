@@ -1,0 +1,7 @@
+# ble.sh settings.
+
+# Rewire fzf completion/key-bindings into ble.sh, instead of fzf's readline
+# bindings (which are skipped when BLE_VERSION is set in ~/.fzf.bash).
+_ble_contrib_fzf_base="$HOME/.fzf"
+ble-import -d integration/fzf-completion
+ble-import -d integration/fzf-key-bindings

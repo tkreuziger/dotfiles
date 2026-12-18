@@ -11,7 +11,7 @@ repository is no longer required at runtime.
 
 - Shell: `.bashrc`, `.bash_profile`, `.profile`
 - Git: `.gitconfig`, `catppuccin.gitconfig`
-- Prompt/tooling: starship, fzf, atuin, zoxide, delta
+- Prompt/tooling: starship, fzf, atuin, zoxide, delta, ble.sh (`~/.blerc`)
 - File listing/syntax: eza theme, bat config + Catppuccin Mocha theme
 - TUI: tmux (`tmux.conf`), lazygit, kitty (+ Catppuccin Mocha theme), yazi
 - Helpers in `~/.local/bin`: `bat_preview`, `tmux_helper`, `nvi`, `nvc`, `nvp`
@@ -48,13 +48,17 @@ chezmoi apply
 ```
 
 The script installs: chezmoi, Rust toolchain (if needed), bat, eza, fd, delta,
-fzf, starship, zoxide, atuin, and lazygit. `tmux` and `kitty` are expected to be
-installed already (they need system libraries / desktop packages).
+fzf, starship, zoxide, atuin, lazygit, and ble.sh. `tmux` and `kitty` are
+expected to be installed already (they need system libraries / desktop
+packages).
 
 ## Notes
 
 - Catppuccin Mocha is the shared theme across bat, eza, git/delta, lazygit,
   kitty, and tmux.
+- `ble.sh` is loaded early in `.bashrc` and attaches at the end. It uses the
+  blesh-contrib fzf integration so Ctrl-T/Alt-C work. Atuin init is deferred
+  until the fzf key-bindings module loads, so Atuin keeps Ctrl-R.
 - Neovim itself is expected to be installed already (e.g. from
   https://neovim.io/); the profiles here are configuration only. `nvi`, `nvc`
   and `nvp` launch `nvim-ide`, `nvim-commit` and `nvim-prose` respectively.

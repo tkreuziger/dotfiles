@@ -105,6 +105,19 @@ install_atuin() {
 	sh -c "$(curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh)"
 }
 
+install_blesh() {
+	local ble_dir="$HOME/.local/share/blesh"
+	if [ -f "$ble_dir/ble.sh" ]; then
+		log "Skipping ble.sh (already installed)"
+		return
+	fi
+	log "Installing ble.sh"
+	curl -fsSL https://github.com/akinomyoga/ble.sh/releases/download/nightly/ble-nightly.tar.xz |
+		tar -xJf - -C /tmp
+	bash /tmp/ble-nightly/ble.sh --install "$HOME/.local/share"
+	rm -rf /tmp/ble-nightly
+}
+
 install_lazygit() {
 	if have lazygit; then
 		log "Skipping lazygit (already installed)"
@@ -165,6 +178,7 @@ main() {
 	install_atuin
 	install_lazygit
 	install_tmux
+	install_blesh
     install_bookokrat
 
 	build_bat_cache
